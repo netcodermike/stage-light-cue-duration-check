@@ -1,0 +1,37 @@
+{
+  "command": [
+    "pwsh",
+    "-NoProfile",
+    "-File",
+    "app.ps1"
+  ],
+  "sample": "sample.json",
+  "invalid": "invalid.json",
+  "expected": [
+    [
+      "Stage",
+      16,
+      12,
+      2,
+      [
+        [
+          "Wash",
+          "Highlight",
+          2
+        ],
+        [
+          "Wash",
+          "Crossfade",
+          2
+        ]
+      ]
+    ],
+    [
+      "House",
+      4,
+      4,
+      0,
+      []
+    ]
+  ]
+}

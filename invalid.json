@@ -1,0 +1,46 @@
+{
+  "cues": [
+    {
+      "id": "Wash",
+      "group": "Stage",
+      "startSeconds": 0,
+      "durationSeconds": 8
+    },
+    {
+      "id": "Lobby",
+      "group": "House",
+      "startSeconds": 2,
+      "durationSeconds": 1
+    },
+    {
+      "id": "Dim",
+      "group": "Stage",
+      "startSeconds": 10,
+      "durationSeconds": 2
+    },
+    {
+      "id": "Highlight",
+      "group": "Stage",
+      "startSeconds": 3,
+      "durationSeconds": 2
+    },
+    {
+      "id": "Crossfade",
+      "group": "Stage",
+      "startSeconds": 6,
+      "durationSeconds": 4
+    },
+    {
+      "id": "Exit",
+      "group": "House",
+      "startSeconds": 5,
+      "durationSeconds": 3
+    },
+    {
+      "id": "Wash",
+      "group": "Stage",
+      "startSeconds": 0,
+      "durationSeconds": 8
+    }
+  ]
+}
