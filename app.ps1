@@ -30,6 +30,7 @@ function Get-Audit($data) {
         }
         $groups[$cue.group].Add([pscustomobject]@{ id=$cue.id; start=$start; end=$start+$length })
     }
+    $peak = 0
     $rows = [System.Collections.Generic.List[object]]::new()
     foreach ($group in $groupOrder) {
         $active = [System.Collections.Generic.List[object]]::new()
@@ -44,6 +45,7 @@ function Get-Audit($data) {
                     overlapSeconds=[math]::Min($prior.end,$cue.end)-$cue.start })
             }
             $active.Add($cue)
+            $peak = [Math]::Max($peak, $active.Count)
             $programmed += $cue.end - $cue.start
             $union += [math]::Max(0, $cue.end - [math]::Max($latest,$cue.start))
             $latest = [math]::Max($latest, $cue.end)
@@ -51,11 +53,11 @@ function Get-Audit($data) {
         $rows.Add([ordered]@{ group=$group; programmedSeconds=$programmed; activeSeconds=$union
             overlapCount=$pairs.Count; overlaps=$pairs.ToArray() })
     }
-    return [ordered]@{ cueCount=$data.cues.Count; groups=$rows.ToArray() }
+    return [ordered]@{ peakConcurrentCues=$peak; cueCount=$data.cues.Count; groups=$rows.ToArray() }
 }
 
 try {
-    $document = Get-Content -LiteralPath $InputPath -Raw | ConvertFrom-Json -AsHashtable
+    $document = Get-Content -LiteralPath $InputPath -Raw | ConvertFrom-Json -AsHashtable -NoEnumerate
     Get-Audit $document | ConvertTo-Json -Depth 10 -Compress
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)

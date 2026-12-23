@@ -1,4 +1,5 @@
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import json
 import os
 import shutil
@@ -32,3 +33,22 @@ if __name__ == "__main__":
     invalid = run(schema["invalid"])
     assert invalid.returncode == 2 and invalid.stderr, invalid.stdout
     print("Sample and invalid input checks passed.")
+
+root = Path(__file__).resolve().parent
+with TemporaryDirectory() as directory:
+    path = Path(directory) / "case.json"
+    data = json.loads((root / "sample.json").read_text(encoding="utf-8"))
+    data.update({'cues': [{'id': 'a0', 'group': 'Stage', 'startSeconds': 0, 'durationSeconds': 2}, {'id': 'a1', 'group': 'Stage', 'startSeconds': 1, 'durationSeconds': 2}, {'id': 'a2', 'group': 'Stage', 'startSeconds': 2, 'durationSeconds': 2}]})
+    path.write_text(json.dumps(data), encoding="utf-8")
+    args = ['pwsh', '-NoProfile', '-File', 'app.ps1'] + [str(path)]
+    actual = json.loads(subprocess.check_output(args, cwd=root, timeout=30))
+    assert actual["peakConcurrentCues"] == 2, actual
+    path.write_text(json.dumps([data]), encoding="utf-8")
+    wrapped = subprocess.run(args, cwd=root, capture_output=True, timeout=30)
+    assert wrapped.returncode == 2 and not wrapped.stdout and wrapped.stderr
+
+    data.update({'cues': None})
+    path.write_text(json.dumps(data), encoding="utf-8")
+    bad = subprocess.run(args, cwd=root, capture_output=True, timeout=30)
+    assert bad.returncode == 2 and bad.stderr and not bad.stdout, bad
+print("peakConcurrentCues and input validation passed.")
